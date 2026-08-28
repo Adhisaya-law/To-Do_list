@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Taskly — Stay Organized. Get Things Done.</title>
+<style>
+  :root {
+    --ink: #121c2a;
+    --body-text: #494552;
+    --purple: #674bb5;
+    --purple-dark: #21005e;
+    --purple-mid: #4f319c;
+    --lavender-bg: #eff4ff;
+    --lavender-card: #e8ddff;
+    --step-bg: #dee9fc;
+    --border: #cac4d4;
+    --white: #ffffff;
+    --nav-bg: rgba(248, 249, 255, 0.8);
+    --radius-pill: 9999px;
+    --radius-lg: 24px;
+    --radius-md: 16px;
+    --shadow-sm: 0px 1px 2px 0px rgba(0,0,0,0.05);
+    --shadow-card: 0px 20px 25px -5px rgba(0,0,0,0.05), 0px 10px 10px -5px rgba(0,0,0,0.02);
+    --shadow-btn: 0px 4px 6px -1px rgba(0,0,0,0.1), 0px 2px 4px -2px rgba(0,0,0,0.1);
+    --shadow-btn-lg: 0px 10px 15px -3px rgba(0,0,0,0.1), 0px 4px 6px -4px rgba(0,0,0,0.1);
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: var(--ink);
+    background: var(--white);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  img, svg { display: block; max-width: 100%; }
+
+  a { text-decoration: none; color: inherit; }
+
+  button { font-family: inherit; cursor: pointer; }
+
+  :focus-visible {
+    outline: 2px solid var(--purple);
+    outline-offset: 2px;
+  }
+
+  .container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+
+  /* ---------- Navbar ---------- */
+  .navbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--nav-bg);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .navbar__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 32px;
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+
+  .brand {
+    font-weight: 700;
+    font-size: 20px;
+    color: var(--purple);
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .nav-links a {
+    font-size: 16px;
+    color: var(--body-text);
+    padding-bottom: 6px;
+    border-bottom: 2px solid transparent;
+    background: none;
+    border-left: none;
+    border-right: none;
+    border-top: none;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .nav-links a.active {
+    color: var(--purple);
+    border-bottom: 2px solid var(--purple);
+    font-weight: 400;
+  }
+
+  .nav-toggle {
+    display: none;
+    border: none;
+    background: transparent;
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+  }
+
+  .nav-toggle:hover { background: var(--lavender-card); }
+
+  .nav-toggle span,
+  .nav-toggle span::before,
+  .nav-toggle span::after {
+    content: "";
+    display: block;
+    width: 20px;
+    height: 2px;
+    background: var(--ink);
+    position: relative;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+
+  .nav-toggle span::before { position: absolute; top: -6px; }
+  .nav-toggle span::after { position: absolute; top: 6px; }
+
+  .nav-toggle[aria-expanded="true"] span { background: transparent; }
+  .nav-toggle[aria-expanded="true"] span::before { transform: rotate(45deg); top: 0; }
+  .nav-toggle[aria-expanded="true"] span::after { transform: rotate(-45deg); top: 0; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 0.14px;
+    padding: 16px 32px;
+    background: var(--white);
+    color: var(--ink);
+    box-shadow: var(--shadow-btn);
+    white-space: nowrap;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .btn:hover { transform: translateY(-1px); }
+
+  .btn--ghost {
+    box-shadow: none;
+    background: var(--white);
+  }
+
+  .btn--sm {
+    padding: 12px 24px;
+  }
+
+  .btn--lg-shadow {
+    box-shadow: var(--shadow-btn-lg);
+  }
+
+  .btn--primary-solid {
+    background: var(--purple);
+    color: var(--white);
+    box-shadow: var(--shadow-btn);
+  }
+
+  .btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    display: flex;
+    gap: 48px;
+    align-items: center;
+    justify-content: center;
+    padding: 96px 32px 0;
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+
+  .hero__copy {
+    flex: 1 0 0;
+    min-width: 280px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    align-items: flex-start;
+  }
+
+  .hero__heading {
+    font-weight: 800;
+    font-size: 48px;
+    line-height: 56px;
+    letter-spacing: -0.96px;
+    margin: 0;
+  }
+
+  .hero__desc {
+    font-size: 18px;
+    line-height: 28px;
+    color: var(--body-text);
+    max-width: 512px;
+    margin: 0;
+  }
+
+  .hero__actions {
+    display: flex;
+    gap: 16px;
+    padding-top: 16px;
+  }
+
+  .hero__visual {
+    flex: 1 0 0;
+    min-width: 320px;
+    position: relative;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    background: var(--lavender-bg);
+  }
+
+  .hero__visual::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(37deg, rgb(222,233,252) 0%, rgb(255,255,255) 100%);
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  /* ---------- Functional to-do widget (fills the "dashboard mockup" slot) ---------- */
+  .todo-widget {
+    position: relative;
+    background: var(--lavender-bg);
+    padding: 32px;
+    min-height: 438px;
+    display: flex;
+    align-items: stretch;
+  }
+
+  .todo-card {
+    background: var(--white);
+    border-radius: var(--radius-md);
+    box-shadow: 0px 1px 2px 0px rgba(0,0,0,0.05);
+    flex: 1;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .todo-card__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .todo-card__title {
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--ink);
+  }
+
+  .todo-card__count {
+    font-size: 13px;
+    color: var(--purple);
+    background: var(--lavender-card);
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+  }
+
+  .todo-progress {
+    height: 6px;
+    border-radius: var(--radius-pill);
+    background: var(--step-bg);
+    overflow: hidden;
+  }
+
+  .todo-progress__bar {
+    height: 100%;
+    background: var(--purple);
+    border-radius: var(--radius-pill);
+    width: 0%;
+    transition: width 0.25s ease;
+  }
+
+  .todo-form {
+    display: flex;
+    gap: 8px;
+  }
+
+  .todo-form input[type="text"] {
+    flex: 1;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--ink);
+  }
+
+  .todo-form input[type="text"]:focus {
+    outline: 2px solid var(--purple);
+    outline-offset: 1px;
+  }
+
+  .todo-form button {
+    border: none;
+    background: var(--purple);
+    color: var(--white);
+    border-radius: 10px;
+    padding: 0 16px;
+    font-weight: 600;
+    font-size: 14px;
+  }
+
+  .todo-filters {
+    display: flex;
+    gap: 6px;
+  }
+
+  .todo-filters button {
+    border: none;
+    background: transparent;
+    color: var(--body-text);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: var(--radius-pill);
+  }
+
+  .todo-filters button.is-active {
+    background: var(--lavender-card);
+    color: var(--purple-dark);
+  }
+
+  .todo-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+    max-height: 190px;
+  }
+
+  .todo-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--lavender-bg);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+
+  .todo-item__checkbox {
+    width: 18px;
+    height: 18px;
+    border-radius: 6px;
+    border: 2px solid var(--purple);
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--white);
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .todo-item__checkbox[aria-checked="true"] {
+    background: var(--purple);
+  }
+
+  .todo-item__checkbox svg { display: none; width: 12px; height: 12px; }
+  .todo-item__checkbox[aria-checked="true"] svg { display: block; }
+
+  .todo-item__text {
+    flex: 1;
+    font-size: 14px;
+    color: var(--ink);
+    word-break: break-word;
+  }
+
+  .todo-item.is-completed .todo-item__text {
+    text-decoration: line-through;
+    color: var(--body-text);
+    opacity: 0.7;
+  }
+
+  .todo-item__delete {
+    border: none;
+    background: transparent;
+    color: var(--body-text);
+    font-size: 16px;
+    line-height: 1;
+    padding: 4px;
+    border-radius: 6px;
+  }
+
+  .todo-item__delete:hover { color: #b3261e; }
+
+  .todo-empty {
+    text-align: center;
+    color: var(--body-text);
+    font-size: 13px;
+    padding: 24px 8px;
+  }
+
+  /* ---------- Features ---------- */
+  .features {
+    background: var(--lavender-bg);
+    padding: 160px 0 128px;
+  }
+
+  .section-heading {
+    font-weight: 700;
+    font-size: 32px;
+    line-height: 40px;
+    letter-spacing: -0.32px;
+    text-align: center;
+    margin: 0 0 64px;
+  }
+
+  .features__grid {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .feature-card {
+    background: var(--white);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+    padding: 24px;
+    flex: 1 1 0;
+    min-width: 220px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .feature-card__icon {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-pill);
+    background: var(--lavender-card);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .feature-card__icon svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .feature-card h3 {
+    font-weight: 600;
+    font-size: 20px;
+    line-height: 28px;
+    margin: 0;
+  }
+
+  .feature-card p {
+    font-size: 16px;
+    line-height: 24px;
+    color: var(--body-text);
+    margin: 0;
+  }
+
+  /* ---------- How it works ---------- */
+  .how-it-works {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 96px 32px;
+  }
+
+  .steps {
+    display: flex;
+    gap: 48px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .step {
+    flex: 1 1 280px;
+    max-width: 373px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    text-align: center;
+  }
+
+  .step__badge {
+    width: 96px;
+    height: 96px;
+    border-radius: var(--radius-pill);
+    background: var(--step-bg);
+    border: 4px solid var(--white);
+    box-shadow: 0px 1px 1px rgba(0,0,0,0.05);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 20px;
+    color: var(--purple);
+  }
+
+  .step h3 {
+    font-weight: 600;
+    font-size: 20px;
+    margin: 16px 0 0;
+  }
+
+  .step p {
+    font-size: 16px;
+    line-height: 24px;
+    color: var(--body-text);
+    max-width: 320px;
+    margin: 0;
+  }
+
+  /* ---------- Contact form (added — no equivalent section existed in the Figma file) ---------- */
+  .contact {
+    max-width: 1280px;
+    margin: 0 auto 96px;
+    padding: 0 32px;
+  }
+
+  .contact__card {
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    border: 1px solid var(--border);
+    padding: 64px 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+  }
+
+  .contact__card h2 {
+    font-weight: 700;
+    font-size: 32px;
+    letter-spacing: -0.32px;
+    margin: 0;
+  }
+
+  .contact__card p {
+    font-size: 18px;
+    color: var(--body-text);
+    margin: 0 0 24px;
+    max-width: 480px;
+  }
+
+  .contact__form {
+    width: 100%;
+    max-width: 420px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    text-align: left;
+  }
+
+  .field label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .field input {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 15px;
+    font-family: inherit;
+    color: var(--ink);
+    background: var(--lavender-bg);
+  }
+
+  .field input:focus {
+    outline: 2px solid var(--purple);
+    outline-offset: 1px;
+    background: var(--white);
+  }
+
+  .contact__submit {
+    margin-top: 8px;
+    width: 100%;
+    background: var(--purple);
+    color: var(--white);
+    box-shadow: var(--shadow-btn);
+  }
+
+  .contact__status {
+    font-size: 14px;
+    min-height: 20px;
+    font-weight: 600;
+  }
+
+  .contact__status.success { color: #1e7d32; }
+  .contact__status.error { color: #b3261e; }
+
+  /* ---------- Motivation ---------- */
+  .motivation-wrap {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 32px 96px;
+  }
+
+  .motivation {
+    position: relative;
+    background: var(--lavender-card);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    padding: 80px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    text-align: center;
+  }
+
+  .motivation::before,
+  .motivation::after {
+    content: "";
+    position: absolute;
+    background: rgba(255,255,255,0.2);
+    filter: blur(32px);
+    border-radius: 50%;
+  }
+
+  .motivation::before {
+    width: 256px;
+    height: 256px;
+    top: -96px;
+    left: -96px;
+  }
+
+  .motivation::after {
+    width: 320px;
+    height: 320px;
+    bottom: -96px;
+    right: -96px;
+  }
+
+  .motivation h2 {
+    position: relative;
+    font-weight: 700;
+    font-size: 32px;
+    letter-spacing: -0.32px;
+    color: var(--purple-dark);
+    margin: 0;
+  }
+
+  .motivation p {
+    position: relative;
+    font-size: 18px;
+    color: var(--purple-mid);
+    margin: 0;
+  }
+
+  .motivation .btn {
+    position: relative;
+    box-shadow: var(--shadow-btn-lg);
+  }
+
+  /* ---------- Footer ---------- */
+  .footer {
+    background: var(--lavender-bg);
+    border-top: 1px solid var(--border);
+  }
+
+  .footer__inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 48px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 24px;
+  }
+
+  .footer__links {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .footer__links a {
+    font-size: 16px;
+    color: var(--body-text);
+  }
+
+  .footer__links a.active {
+    color: var(--purple);
+    font-weight: 700;
+  }
+
+  .footer__copy {
+    font-size: 16px;
+    color: var(--body-text);
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 900px) {
+    .hero { flex-direction: column; padding-top: 48px; }
+    .hero__copy { align-items: flex-start; }
+    .hero__heading { font-size: 36px; line-height: 42px; }
+
+    .nav-toggle { display: inline-flex; }
+
+    .nav-links {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      background: var(--white);
+      box-shadow: var(--shadow-card);
+      padding: 12px 32px 20px;
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transition: max-height 0.25s ease, opacity 0.2s ease;
+    }
+
+    .nav-links.is-open {
+      max-height: 240px;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .nav-links a {
+      width: 100%;
+      padding: 10px 0;
+      border-bottom: none;
+    }
+
+    .nav-links a.active {
+      border-bottom: none;
+      border-left: 2px solid var(--purple);
+      padding-left: 10px;
+    }
+
+    .navbar__inner { position: relative; flex-wrap: wrap; }
+
+    .features { padding: 96px 0 64px; }
+    .how-it-works { padding: 64px 24px; }
+    .motivation { padding: 48px 24px; }
+    .footer__inner { flex-direction: column; align-items: flex-start; }
+  }
+
+  @media (max-width: 600px) {
+    .container, .hero, .contact { padding-left: 20px; padding-right: 20px; }
+    .hero__actions { flex-direction: column; width: 100%; }
+    .hero__actions .btn { width: 100%; }
+    .contact__card { padding: 40px 24px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= NAVBAR ================= -->
+<header class="navbar">
+  <div class="navbar__inner">
+    <div class="brand">Taskly</div>
+    <nav class="nav-links" id="navLinks" aria-label="Primary">
+      <a href="#home" class="active" data-nav-link data-section="home">Home</a>
+      <a href="#features" data-nav-link data-section="features">Features</a>
+      <a href="#how-it-works" data-nav-link data-section="how-it-works">How It Works</a>
+    </nav>
+    <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks" aria-label="Toggle navigation menu">
+      <span></span>
+    </button>
+    <a href="#tasks" class="btn btn--sm" data-scroll-link>Get Started</a>
+  </div>
+</header>
+
+<main>
+
+  <!-- ================= HERO ================= -->
+  <section class="hero" id="home">
+    <div class="hero__copy">
+      <h1 class="hero__heading">Stay Organized. Get<br>Things Done.</h1>
+      <p class="hero__desc">Plan your day, manage your tasks, and stay focused — all in one simple place.</p>
+      <div class="hero__actions">
+        <a href="#tasks" class="btn" data-scroll-link>Get Started</a>
+        <a href="#features" class="btn btn--ghost" data-scroll-link>Learn More</a>
+      </div>
+    </div>
+
+    <div class="hero__visual" id="tasks">
+      <div class="todo-widget">
+        <div class="todo-card">
+          <div class="todo-card__header">
+            <span class="todo-card__title">Today's Tasks</span>
+            <span class="todo-card__count" id="taskCount">0 tasks</span>
+          </div>
+
+          <div class="todo-progress" role="progressbar" aria-label="Task completion progress" aria-valuemin="0" aria-valuemax="100" id="progressWrap" aria-valuenow="0">
+            <div class="todo-progress__bar" id="progressBar"></div>
+          </div>
+
+          <form class="todo-form" id="todoForm">
+            <label class="visually-hidden" for="todoInput" style="position:absolute; left:-9999px;">New task</label>
+            <input type="text" id="todoInput" placeholder="Add a new task…" autocomplete="off" maxlength="120">
+            <button type="submit">Add</button>
+          </form>
+
+          <div class="todo-filters" role="group" aria-label="Filter tasks">
+            <button type="button" class="is-active" data-filter="all">All</button>
+            <button type="button" data-filter="pending">Pending</button>
+            <button type="button" data-filter="completed">Completed</button>
+          </div>
+
+          <ul class="todo-list" id="todoList"></ul>
+          <div class="todo-empty" id="todoEmpty" hidden>Nothing here yet — add your first task above.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FEATURES ================= -->
+  <section class="features" id="features">
+    <div class="container">
+      <h2 class="section-heading">Everything You Need to Stay Organized</h2>
+      <div class="features__grid">
+
+        <article class="feature-card">
+          <div class="feature-card__icon">
+            <svg viewBox="0 0 21 19" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M2 9.5L7.5 15L19 3" stroke="#674bb5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h3>Easy Task Management</h3>
+          <p>Add, edit, and organize your tasks effortlessly.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-card__icon">
+            <svg viewBox="0 0 19 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M1 12L7 6L11 10L18 1" stroke="#674bb5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M12 1H18V7" stroke="#674bb5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h3>Stay on Track</h3>
+          <p>Keep track of pending and completed tasks in one place.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-card__icon">
+            <svg viewBox="0 0 6 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <line x1="3" y1="1" x2="3" y2="13" stroke="#674bb5" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="3" cy="18" r="1.6" fill="#674bb5"/>
+            </svg>
+          </div>
+          <h3>Set Priorities</h3>
+          <p>Focus on the tasks that matter most.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-card__icon">
+            <svg viewBox="0 0 19 11" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M1 10L7 4L11 8L18 1" stroke="#674bb5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M12 1H18V7" stroke="#674bb5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h3>Track Your Progress</h3>
+          <p>See your progress and stay motivated every day.</p>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= HOW IT WORKS ================= -->
+  <section class="how-it-works" id="how-it-works">
+    <h2 class="section-heading">Simple. Focused. Productive.</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step__badge">1</div>
+        <h3>Add Your Tasks</h3>
+        <p>Write down everything you need to accomplish.</p>
+      </div>
+      <div class="step">
+        <div class="step__badge">2</div>
+        <h3>Get Things Done</h3>
+        <p>Complete your tasks one by one and stay focused.</p>
+      </div>
+      <div class="step">
+        <div class="step__badge">3</div>
+        <h3>Track Your Progress</h3>
+        <p>Watch your completed tasks grow and celebrate your progress.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CONTACT FORM ================= -->
+  <section class="contact" id="contact">
+    <div class="contact__card">
+      <h2>Get Started with Taskly</h2>
+      <p>Leave your details and we'll reach out to help you get set up.</p>
+      <form class="contact__form" id="contactForm" novalidate>
+        <div class="field">
+          <label for="cName">Name</label>
+          <input type="text" id="cName" name="name" required autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="cEmail">Email</label>
+          <input type="email" id="cEmail" name="email" required autocomplete="email">
+        </div>
+        <div class="field">
+          <label for="cPhone">Phone</label>
+          <input type="tel" id="cPhone" name="phone" required autocomplete="tel">
+        </div>
+        <button type="submit" class="btn contact__submit" id="contactSubmit">Submit</button>
+        <p class="contact__status" id="contactStatus" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ================= MOTIVATION / CTA ================= -->
+  <div class="motivation-wrap">
+    <section class="motivation">
+      <h2>Small steps every day lead to big results.</h2>
+      <p>Turn your plans into progress, one task at a time.</p>
+      <a href="#tasks" class="btn" data-scroll-link>Start Planning</a>
+    </section>
+  </div>
+
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer">
+  <div class="footer__inner">
+    <div class="brand">Taskly</div>
+    <nav class="footer__links" aria-label="Footer">
+      <a href="#home" class="active" data-nav-link data-section="home">Home</a>
+      <a href="#features" data-nav-link data-section="features">Features</a>
+      <a href="#how-it-works" data-nav-link data-section="how-it-works">How It Works</a>
+      <a href="#" onclick="return false;">Privacy Policy</a>
+      <a href="#" onclick="return false;">Terms of Service</a>
+    </nav>
+    <div class="footer__copy">© 2024 Taskly. Stay focused. Stay organized.</div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =========================================================
+     NAVIGATION — smooth scroll, mobile menu, active link state
+  ========================================================= */
+  var navToggle = document.getElementById('navToggle');
+  var navLinks = document.getElementById('navLinks');
+
+  function closeMobileMenu() {
+    navLinks.classList.remove('is-open');
+    navToggle.setAttribute('aria-expanded', 'false');
+  }
+
+  function openMobileMenu() {
+    navLinks.classList.add('is-open');
+    navToggle.setAttribute('aria-expanded', 'true');
+  }
+
+  navToggle.addEventListener('click', function () {
+    var isOpen = navLinks.classList.contains('is-open');
+    if (isOpen) { closeMobileMenu(); } else { openMobileMenu(); }
+  });
+
+  // Smooth-scroll every internal nav/anchor link (navbar, footer, hero, CTA)
+  var scrollLinks = document.querySelectorAll('[data-scroll-link], [data-nav-link]');
+  scrollLinks.forEach(function (link) {
+    link.addEventListener('click', function (e) {
+      var href = link.getAttribute('href');
+      if (!href || href.charAt(0) !== '#' || href.length < 2) return;
+      var target = document.getElementById(href.slice(1));
+      if (!target) return;
+      e.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      closeMobileMenu();
+    });
+  });
+
+  // Close the mobile menu if the viewport is resized back to desktop
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 900) closeMobileMenu();
+  });
+
+  // Highlight the active nav link based on which section is in view
+  var sections = ['home', 'features', 'how-it-works']
+    .map(function (id) { return document.getElementById(id); })
+    .filter(Boolean);
+
+  var navLinkGroups = document.querySelectorAll('[data-nav-link]');
+
+  function setActiveSection(sectionId) {
+    navLinkGroups.forEach(function (link) {
+      if (link.getAttribute('data-section') === sectionId) {
+        link.classList.add('active');
+      } else {
+        link.classList.remove('active');
+      }
+    });
+  }
+
+  if ('IntersectionObserver' in window && sections.length) {
+    var observer = new IntersectionObserver(function (entries) {
+      var visible = entries
+        .filter(function (entry) { return entry.isIntersecting; })
+        .sort(function (a, b) { return b.intersectionRatio - a.intersectionRatio; });
+      if (visible.length > 0) {
+        setActiveSection(visible[0].target.id);
+      }
+    }, { rootMargin: '-40% 0px -50% 0px', threshold: [0, 0.25, 0.5, 0.75, 1] });
+
+    sections.forEach(function (section) { observer.observe(section); });
+  }
+
+  /* =========================================================
+     TO-DO LIST — localStorage backed
+  ========================================================= */
+  var STORAGE_KEY = 'taskly_tasks';
+  var currentFilter = 'all';
+
+  var todoForm = document.getElementById('todoForm');
+  var todoInput = document.getElementById('todoInput');
+  var todoList = document.getElementById('todoList');
+  var todoEmpty = document.getElementById('todoEmpty');
+  var taskCount = document.getElementById('taskCount');
+  var progressBar = document.getElementById('progressBar');
+  var progressWrap = document.getElementById('progressWrap');
+  var filterButtons = document.querySelectorAll('.todo-filters button');
+
+  function loadTasks() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveTasks(tasks) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    } catch (e) {
+      /* localStorage unavailable — fail silently, in-memory state still works for this session */
+    }
+  }
+
+  var tasks = loadTasks();
+
+  function uid() {
+    return 't' + Date.now() + Math.random().toString(16).slice(2);
+  }
+
+  function addTask(text) {
+    text = text.trim();
+    if (!text) return;
+    tasks.push({ id: uid(), text: text, completed: false, createdAt: Date.now() });
+    saveTasks(tasks);
+    render();
+  }
+
+  function toggleTask(id) {
+    var t = tasks.find(function (task) { return task.id === id; });
+    if (t) {
+      t.completed = !t.completed;
+      saveTasks(tasks);
+      render();
+    }
+  }
+
+  function deleteTask(id) {
+    tasks = tasks.filter(function (task) { return task.id !== id; });
+    saveTasks(tasks);
+    render();
+  }
+
+  function getFiltered() {
+    if (currentFilter === 'pending') return tasks.filter(function (t) { return !t.completed; });
+    if (currentFilter === 'completed') return tasks.filter(function (t) { return t.completed; });
+    return tasks;
+  }
+
+  function render() {
+    var filtered = getFiltered();
+    todoList.innerHTML = '';
+
+    if (filtered.length === 0) {
+      todoEmpty.hidden = false;
+      todoEmpty.textContent = tasks.length === 0
+        ? 'Nothing here yet — add your first task above.'
+        : 'No tasks in this view.';
+    } else {
+      todoEmpty.hidden = true;
+      filtered.forEach(function (task) {
+        var li = document.createElement('li');
+        li.className = 'todo-item' + (task.completed ? ' is-completed' : '');
+
+        var checkbox = document.createElement('button');
+        checkbox.type = 'button';
+        checkbox.className = 'todo-item__checkbox';
+        checkbox.setAttribute('role', 'checkbox');
+        checkbox.setAttribute('aria-checked', task.completed ? 'true' : 'false');
+        checkbox.setAttribute('aria-label', (task.completed ? 'Mark "' + task.text + '" as not completed' : 'Mark "' + task.text + '" as completed'));
+        checkbox.innerHTML = '<svg viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1.5 6L4.5 9L10.5 2" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        checkbox.addEventListener('click', function () { toggleTask(task.id); });
+
+        var span = document.createElement('span');
+        span.className = 'todo-item__text';
+        span.textContent = task.text;
+
+        var del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'todo-item__delete';
+        del.setAttribute('aria-label', 'Delete "' + task.text + '"');
+        del.textContent = '✕';
+        del.addEventListener('click', function () { deleteTask(task.id); });
+
+        li.appendChild(checkbox);
+        li.appendChild(span);
+        li.appendChild(del);
+        todoList.appendChild(li);
+      });
+    }
+
+    var total = tasks.length;
+    var completed = tasks.filter(function (t) { return t.completed; }).length;
+    var pct = total === 0 ? 0 : Math.round((completed / total) * 100);
+
+    taskCount.textContent = total === 1 ? '1 task' : total + ' tasks';
+    progressBar.style.width = pct + '%';
+    progressWrap.setAttribute('aria-valuenow', String(pct));
+  }
+
+  todoForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    addTask(todoInput.value);
+    todoInput.value = '';
+    todoInput.focus();
+  });
+
+  filterButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      filterButtons.forEach(function (b) { b.classList.remove('is-active'); });
+      btn.classList.add('is-active');
+      currentFilter = btn.getAttribute('data-filter');
+      render();
+    });
+  });
+
+  render();
+
+  /* =========================================================
+     CONTACT FORM — Google Sheets via Apps Script (no-cors GET)
+  ========================================================= */
+  var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz1NtDACeFxVrUfIG3ocsCTilwr7TkdVJnAY5CmBDmVidWRRdolZv1AXWRvDyFkYThF5Q/exec';
+
+  var contactForm = document.getElementById('contactForm');
+  var contactStatus = document.getElementById('contactStatus');
+  var contactSubmit = document.getElementById('contactSubmit');
+
+  function showSuccess() {
+    contactStatus.textContent = 'Thanks! Your details have been submitted.';
+    contactStatus.className = 'contact__status success';
+    contactForm.reset();
+    contactSubmit.disabled = false;
+  }
+
+  function showError() {
+    contactStatus.textContent = 'Something went wrong. Please try again.';
+    contactStatus.className = 'contact__status error';
+    contactSubmit.disabled = false;
+  }
+
+  contactForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    var name = document.getElementById('cName').value.trim();
+    var email = document.getElementById('cEmail').value.trim();
+    var phone = document.getElementById('cPhone').value.trim();
+
+    if (!name || !email || !phone) {
+      contactStatus.textContent = 'Please fill in all fields.';
+      contactStatus.className = 'contact__status error';
+      return;
+    }
+
+    contactSubmit.disabled = true;
+    contactStatus.textContent = 'Submitting…';
+    contactStatus.className = 'contact__status';
+
+    var url = SCRIPT_URL + "?" + new URLSearchParams({
+      name: name,
+      email: email,
+      phone: phone
+    });
+
+    fetch(url, {
+      method: "GET",
+      mode: "no-cors"
+    })
+    .then(() => showSuccess())
+    .catch(() => showError());
+  });
+
+})();
+</script>
+
+</body>
+</html>
